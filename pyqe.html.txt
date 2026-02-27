@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>ランク4000シミュレーター（詳細ログ版）</title>
+<style>
+body { font-family: sans-serif; padding:20px; }
+input, select, button { margin:5px 0; padding:5px; }
+.result { margin-top:20px; font-weight:bold; }
+#logArea {
+  margin-top:15px;
+  max-height:300px;
+  overflow-y:auto;
+  border:1px solid #ccc;
+  padding:10px;
+  display:none;
+  background:#f9f9f9;
+  font-size:12px;
+}
+</style>
+</head>
+<body>
+
+<h2>ランク4000 完全シミュレーター</h2>
+
+<label>現在のランク：</label><br>
+<input type="number" id="currentRank" value="2615"><br>
+
+<label>現在の残り必要経験値：</label><br>
+<input type="number" id="remainingXP" value="5233779"><br>
+
+<label>現在のスタミナ：</label><br>
+<input type="number" id="currentStamina" value="999"><br>
+
+<label>クエスト選択：</label><br>
+<select id="questType">
+  <option value="12">スタミナ12 / 経験値66960</option>
+  <option value="15" selected>スタミナ15 / 経験値76960</option>
+</select><br>
+
+<button onclick="simulate()">シミュレーション開始</button>
+<button onclick="toggleLog()">詳細ログ表示 / 非表示</button>
+
+<div class="result" id="result"></div>
+<div id="logArea"></div>
+
+<script>
+function simulate() {
+
+  const MAX_RANK = 4000;
+  const XP_PER_RANK = 5233779;
+  const STAMINA_RECOVERY = 500;
+  const STAMINA_MAX = 999;
+
+  let rank = parseInt(document.getElementById("currentRank").value);
+  let xpRemaining = parseInt(document.getElementById("remainingXP").value);
+  let stamina = parseInt(document.getElementById("currentStamina").value);
+  let questType = document.getElementById("questType").value;
+
+  let xpPerRun, staminaCost;
+
+  if (questType == "12") {
+    xpPerRun = 66960;
+    staminaCost = 12;
+  } else {
+    xpPerRun = 76960;
+    staminaCost = 15;
+  }
+
+  let stones = 0;
+  let runs = 0;
+  let log = "";
+
+  while (rank < MAX_RANK) {
+
+    if (stamina < staminaCost) {
+      stones++;
+      stamina += 500;
+      if (stamina > STAMINA_MAX) stamina = STAMINA_MAX;
+      log += `石使用 → スタミナ ${stamina}\n`;
+    }
+
+    stamina -= staminaCost;
+    runs++;
+
+    xpRemaining -= xpPerRun;
+
+    log += `${runs}周目 → ランク${rank} 残りXP ${Math.max(0,xpRemaining)} スタミナ ${stamina}\n`;
+
+    while (xpRemaining <= 0 && rank < MAX_RANK) {
+      rank++;
+      xpRemaining += XP_PER_RANK;
+      stamina += STAMINA_RECOVERY;
+      if (stamina > STAMINA_MAX) stamina = STAMINA_MAX;
+
+      log += `★ ランクアップ → ${rank} スタミナ ${stamina}\n`;
+    }
+  }
+
+  document.getElementById("result").innerHTML =
+    "総周回数: " + runs.toLocaleString() + " 周<br>" +
+    "使用した石: " + stones.toLocaleString() + " 個";
+
+  document.getElementById("logArea").textContent = log;
+}
+
+function toggleLog() {
+  const logArea = document.getElementById("logArea");
+  if (logArea.style.display === "none") {
+    logArea.style.display = "block";
+  } else {
+    logArea.style.display = "none";
+  }
+}
+</script>
+
+</body>
+</html>
