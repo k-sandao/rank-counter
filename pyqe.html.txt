@@ -1,117 +1,284 @@
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<title>ランク4000シミュレーター（詳細ログ版）</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ランク5000シミュレーター（詳細ログ版）</title>
+
 <style>
-body { font-family: sans-serif; padding:20px; }
-input, select, button { margin:5px 0; padding:5px; }
-.result { margin-top:20px; font-weight:bold; }
+body {
+  font-family: sans-serif;
+  padding: 20px;
+}
+
+input, select, button {
+  margin: 5px 0;
+  padding: 5px;
+  font-size: 16px;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.result {
+  margin-top: 20px;
+  font-weight: bold;
+}
+
 #logArea {
-  margin-top:15px;
-  max-height:300px;
-  overflow-y:auto;
-  border:1px solid #ccc;
-  padding:10px;
-  display:none;
-  background:#f9f9f9;
-  font-size:12px;
+  margin-top: 15px;
+  max-height: 300px;
+  overflow-y: auto;
+  border: 1px solid #ccc;
+  padding: 10px;
+  display: none;
+  background: #f9f9f9;
+  font-size: 12px;
+  white-space: pre-wrap;
 }
 </style>
 </head>
+
 <body>
 
-<h2>ランク4000 完全シミュレーター</h2>
+<h2>ランク5000 完全シミュレーター</h2>
 
 <label>現在のランク：</label><br>
-<input type="number" id="currentRank" value="2615"><br>
+<input type="number" id="currentRank" value="2615"
+       min="1" max="5000"><br>
 
 <label>現在の残り必要経験値：</label><br>
-<input type="number" id="remainingXP" value="5233779"><br>
+<input type="number" id="remainingXP" value="5233779"
+       min="1"><br>
 
 <label>現在のスタミナ：</label><br>
-<input type="number" id="currentStamina" value="999"><br>
+<input type="number" id="currentStamina" value="999"
+       min="0" max="999"><br>
 
 <label>クエスト選択：</label><br>
+
 <select id="questType">
-  <option value="12">スタミナ12 / 経験値66960</option>
-  <option value="15" selected>スタミナ15 / 経験値76960</option>
+
+  <optgroup label="スタミナ12・15">
+    <option value="12,66960">
+      スタミナ12 / 経験値66,960
+    </option>
+    <option value="15,76960" selected>
+      スタミナ15 / 経験値76,960
+    </option>
+  </optgroup>
+
+  <optgroup label="スタミナ24">
+    <option value="24,33480">
+      スタミナ24 / 経験値33,480
+    </option>
+    <option value="24,66960">
+      スタミナ24 / 経験値66,960
+    </option>
+    <option value="24,80352">
+      スタミナ24 / 経験値80,352
+    </option>
+  </optgroup>
+
+  <optgroup label="スタミナ30">
+    <option value="30,38480">
+      スタミナ30 / 経験値38,480
+    </option>
+    <option value="30,76960">
+      スタミナ30 / 経験値76,960
+    </option>
+    <option value="30,92352">
+      スタミナ30 / 経験値92,352
+    </option>
+  </optgroup>
+
+  <optgroup label="スタミナ16">
+    <option value="16,10240">
+      スタミナ16 / 経験値10,240
+    </option>
+    <option value="16,20480">
+      スタミナ16 / 経験値20,480
+    </option>
+    <option value="16,24576">
+      スタミナ16 / 経験値24,576
+    </option>
+  </optgroup>
+
 </select><br>
 
-<button onclick="simulate()">シミュレーション開始</button>
-<button onclick="toggleLog()">詳細ログ表示 / 非表示</button>
+<button onclick="simulate()">
+  シミュレーション開始
+</button>
+
+<button onclick="toggleLog()">
+  詳細ログ表示 / 非表示
+</button>
 
 <div class="result" id="result"></div>
 <div id="logArea"></div>
 
 <script>
+
 function simulate() {
 
-  const MAX_RANK = 4000;
+  // 基本設定
+  const MAX_RANK = 5000;
   const XP_PER_RANK = 5233779;
   const STAMINA_RECOVERY = 500;
+  const STONE_RECOVERY = 500;
   const STAMINA_MAX = 999;
 
-  let rank = parseInt(document.getElementById("currentRank").value);
-  let xpRemaining = parseInt(document.getElementById("remainingXP").value);
-  let stamina = parseInt(document.getElementById("currentStamina").value);
-  let questType = document.getElementById("questType").value;
+  // 入力値取得
+  let rank = Number(
+    document.getElementById("currentRank").value
+  );
 
-  let xpPerRun, staminaCost;
+  let xpRemaining = Number(
+    document.getElementById("remainingXP").value
+  );
 
-  if (questType == "12") {
-    xpPerRun = 66960;
-    staminaCost = 12;
-  } else {
-    xpPerRun = 76960;
-    staminaCost = 15;
+  let stamina = Number(
+    document.getElementById("currentStamina").value
+  );
+
+  // 入力値チェック
+  if (
+    !Number.isInteger(rank) ||
+    rank < 1 ||
+    rank > MAX_RANK ||
+    !Number.isInteger(xpRemaining) ||
+    xpRemaining <= 0 ||
+    !Number.isInteger(stamina) ||
+    stamina < 0 ||
+    stamina > STAMINA_MAX ||
+    document.getElementById("currentStamina").value === ""
+  ) {
+    document.getElementById("result").textContent =
+      "入力値を正しく設定してください。";
+
+    document.getElementById("logArea").textContent = "";
+    return;
   }
 
+  const initialRank = rank;
+
+  // クエスト設定取得
+  const questType =
+    document.getElementById("questType").value;
+
+  const [staminaCost, xpPerRun] =
+    questType.split(",").map(Number);
+
+  // 集計用変数
   let stones = 0;
   let runs = 0;
-  let log = "";
+  let totalXP = 0;
+  let totalStamina = 0;
+  let log = [];
 
+  // ランク5000まで繰り返す
   while (rank < MAX_RANK) {
 
+    // スタミナ不足時に魔導石を使用
     if (stamina < staminaCost) {
+
       stones++;
-      stamina += 500;
-      if (stamina > STAMINA_MAX) stamina = STAMINA_MAX;
-      log += `石使用 → スタミナ ${stamina}\n`;
+
+      stamina = Math.min(
+        stamina + STONE_RECOVERY,
+        STAMINA_MAX
+      );
+
+      log.push(
+        `石使用 → 累計${stones}個 / スタミナ ${stamina}`
+      );
     }
 
+    // クエスト実行
     stamina -= staminaCost;
     runs++;
 
     xpRemaining -= xpPerRun;
+    totalXP += xpPerRun;
+    totalStamina += staminaCost;
 
-    log += `${runs}周目 → ランク${rank} 残りXP ${Math.max(0,xpRemaining)} スタミナ ${stamina}\n`;
+    log.push(
+      `${runs}周目 → ランク${rank}` +
+      ` 残りXP ${Math.max(0, xpRemaining)}` +
+      ` スタミナ ${stamina}`
+    );
 
+    // ランクアップ処理
     while (xpRemaining <= 0 && rank < MAX_RANK) {
-      rank++;
-      xpRemaining += XP_PER_RANK;
-      stamina += STAMINA_RECOVERY;
-      if (stamina > STAMINA_MAX) stamina = STAMINA_MAX;
 
-      log += `★ ランクアップ → ${rank} スタミナ ${stamina}\n`;
+      rank++;
+
+      // 余剰経験値を次のランクに引き継ぐ
+      xpRemaining += XP_PER_RANK;
+
+      // ランクアップ時のスタミナ回復
+      stamina = Math.min(
+        stamina + STAMINA_RECOVERY,
+        STAMINA_MAX
+      );
+
+      log.push(
+        `★ ランクアップ → ${rank}` +
+        ` スタミナ ${stamina}`
+      );
     }
   }
 
+  // 結果表示
   document.getElementById("result").innerHTML =
-    "総周回数: " + runs.toLocaleString() + " 周<br>" +
-    "使用した石: " + stones.toLocaleString() + " 個";
 
-  document.getElementById("logArea").textContent = log;
+    "開始ランク: " +
+    initialRank.toLocaleString() + "<br>" +
+
+    "到達ランク: " +
+    rank.toLocaleString() + "<br>" +
+
+    "ランク上昇数: " +
+    (rank - initialRank).toLocaleString() + "<br><br>" +
+
+    "総周回数: " +
+    runs.toLocaleString() + " 周<br>" +
+
+    "使用した石: " +
+    stones.toLocaleString() + " 個<br>" +
+
+    "総獲得経験値: " +
+    totalXP.toLocaleString() + "<br>" +
+
+    "総消費スタミナ: " +
+    totalStamina.toLocaleString() + "<br>" +
+
+    "終了時のスタミナ: " +
+    stamina.toLocaleString() + "<br><br>" +
+
+    "スタミナ1あたりの経験値: " +
+    (xpPerRun / staminaCost).toLocaleString(
+      "ja-JP",
+      { maximumFractionDigits: 2 }
+    );
+
+  // 詳細ログ表示
+  document.getElementById("logArea").textContent =
+    log.join("\n");
 }
 
+// 詳細ログの表示・非表示
 function toggleLog() {
+
   const logArea = document.getElementById("logArea");
-  if (logArea.style.display === "none") {
+
+  if (getComputedStyle(logArea).display === "none") {
     logArea.style.display = "block";
   } else {
     logArea.style.display = "none";
   }
 }
+
 </script>
 
 </body>
